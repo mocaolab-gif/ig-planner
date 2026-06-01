@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IG Content Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f0f0f;
+    --surface:#1a1a1a;
+    --surface2:#222;
+    --border:#2e2e2e;
+    --border2:#3a3a3a;
+    --text:#f0f0f0;
+    --text2:#999;
+    --text3:#555;
+    --accent:#a78bfa;
+    --accent2:#7c3aed;
+    --cat-lifestyle:#86efac;
+    --cat-lifestyle-bg:#052e16;
+    --cat-styletips:#c4b5fd;
+    --cat-styletips-bg:#2e1065;
+    --cat-mindset:#93c5fd;
+    --cat-mindset-bg:#0c1445;
+    --cat-selfcare:#fcd34d;
+    --cat-selfcare-bg:#2d1a00;
+    --cat-educativo:#fb923c;
+    --cat-educativo-bg:#2d0f00;
+    --status-idea:#555;
+    --status-proceso:#f59e0b;
+    --status-listo:#a3e635;
+    --status-programado:#60a5fa;
+    --status-publicado:#34d399;
+  }
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:0;
+  }
+  .app{
+    max-width:1100px;
+    margin:0 auto;
+    padding:32px 24px;
+  }
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:32px;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--border);
+  }
+  .header-left h1{
+    font-size:20px;
+    font-weight:600;
+    letter-spacing:-.02em;
+    color:var(--text);
+  }
+  .header-left p{
+    font-size:13px;
+    color:var(--text2);
+    margin-top:3px;
+  }
+  .btn-add{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--accent2);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:9px 16px;
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:'DM Sans',sans-serif;
+    transition:background .15s;
+  }
+  .btn-add:hover{background:#6d28d9}
+  .layout{
+    display:grid;
+    grid-template-columns:1fr 1.1fr;
+    gap:20px;
+    align-items:start;
+  }
+  .panel-label{
+    font-size:11px;
+    font-weight:500;
+    color:var(--text3);
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  /* GRID */
+  .ig-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:3px;
+    border-radius:10px;
+    overflow:hidden;
+    background:var(--border);
+  }
+  .post-cell{
+    position:relative;
+    aspect-ratio:1;
+    overflow:hidden;
+    cursor:pointer;
+    background:var(--surface);
+  }
+  .post-cell img{
+    width:100%;height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .3s;
+  }
+  .post-cell:hover img{transform:scale(1.04)}
+  .post-cell:hover .overlay{opacity:1}
+  .overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.2) 60%, transparent 100%);
+    opacity:0;
+    transition:opacity .2s;
+    display:flex;flex-direction:column;
+    justify-content:flex-end;
+    padding:10px;
+  }
+  .overlay-date{font-size:10px;color:rgba(255,255,255,.6);font-family:'DM Mono',monospace}
+  .overlay-title{font-size:11px;color:#fff;font-weight:500;line-height:1.3;margin-top:2px}
+  .overlay-cat{
+    display:inline-block;
+    font-size:9px;font-weight:500;
+    padding:2px 6px;border-radius:4px;
+    margin-top:5px;
+    align-self:flex-start;
+  }
+  .empty-cell{
+    aspect-ratio:1;
+    background:var(--surface);
+    border:1.5px dashed var(--border2);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:border-color .15s;
+  }
+  .empty-cell:hover{border-color:var(--accent)}
+  .empty-cell svg{opacity:.2}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:8px;
+    margin-top:12px;
+  }
+  .leg{
+    display:flex;align-items:center;gap:5px;
+    font-size:11px;color:var(--text2);
+  }
+  .leg-dot{width:7px;height:7px;border-radius:50%}
+  /* CALENDAR */
+  .cal-header-row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .cal-month{font-size:15px;font-weight:500;color:var(--text)}
+  .cal-nav{display:flex;gap:4px}
+  .cal-nav button{
+    background:var(--surface2);
+    border:1px solid var(--border);
+    color:var(--text2);
+    border-radius:6px;
+    width:28px;height:28px;
+    cursor:pointer;font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+    transition:color .15s,border-color .15s;
+  }
+  .cal-nav button:hover{color:var(--text);border-color:var(--border2)}
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:2px;
+  }
+  .cal-dow{
+    font-size:10px;font-weight:500;
+    color:var(--text3);
+    text-align:center;padding:6px 0;
+    letter-spacing:.04em;
+  }
+  .cal-day{
+    min-height:60px;
+    border-radius:6px;
+    padding:4px 5px;
+    border:1px solid transparent;
+    transition:border-color .1s;
+    position:relative;
+  }
+  .cal-day.has-post{
+    background:var(--surface);
+    border-color:var(--border);
+    cursor:pointer;
+  }
+  .cal-day.has-post:hover{border-color:var(--border2)}
+  .cal-day.today .day-num{
+    background:var(--accent2);
+    color:#fff;
+    border-radius:50%;
+    width:20px;height:20px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .day-num{
+    font-size:11px;color:var(--text3);
+    margin-bottom:4px;font-family:'DM Mono',monospace;
+    width:20px;height:20px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cal-day.has-post .day-num{color:var(--text2)}
+  .cal-pill{
+    font-size:9px;font-weight:500;
+    padding:2px 5px;border-radius:3px;
+    margin-bottom:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    line-height:1.4;
+  }
+  /* MODAL */
+  .modal-bg{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.7);
+    display:none;
+    align-items:center;justify-content:center;
+    z-index:1000;
+    backdrop-filter:blur(4px);
+  }
+  .modal-bg.open{display:flex}
+  .modal{
+    background:var(--surface);
+    border:1px solid var(--border2);
+    border-radius:14px;
+    padding:0;
+    width:300px;
+    overflow:hidden;
+  }
+  .modal-img{
+    width:100%;aspect-ratio:1;
+    object-fit:cover;display:block;
+  }
+  .modal-img-placeholder{
+    width:100%;aspect-ratio:1;
+    background:var(--surface2);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--text3);font-size:12px;
+  }
+  .modal-body{padding:16px}
+  .modal-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+  .modal-close{
+    background:none;border:none;
+    color:var(--text2);font-size:20px;cursor:pointer;
+    line-height:1;padding:0;margin-top:-2px;
+  }
+  .modal-close:hover{color:var(--text)}
+  .modal-cat{
+    font-size:10px;font-weight:500;
+    padding:3px 8px;border-radius:4px;
+    margin-bottom:8px;display:inline-block;
+  }
+  .modal-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;line-height:1.4}
+  .modal-date{font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;margin-bottom:12px}
+  .modal-status{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+  .status-dot{width:8px;height:8px;border-radius:50%}
+  .status-text{font-size:11px;color:var(--text2)}
+  .modal-actions{display:flex;gap:8px}
+  .btn-del{
+    flex:1;font-size:12px;padding:8px;
+    background:rgba(239,68,68,.1);
+    color:#f87171;border:1px solid rgba(239,68,68,.2);
+    border-radius:7px;cursor:pointer;font-family:'DM Sans',sans-serif;
+    transition:background .15s;
+  }
+  .btn-del:hover{background:rgba(239,68,68,.2)}
+  /* ADD MODAL */
+  .add-modal{
+    background:var(--surface);
+    border:1px solid var(--border2);
+    border-radius:14px;
+    padding:20px;
+    width:320px;
+  }
+  .add-modal h3{font-size:15px;font-weight:500;margin-bottom:16px;color:var(--text)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:11px;color:var(--text2);margin-bottom:5px;font-weight:500;letter-spacing:.03em}
+  .field input,.field select,.field textarea{
+    width:100%;
+    background:var(--surface2);
+    border:1px solid var(--border2);
+    color:var(--text);
+    border-radius:7px;
+    padding:8px 10px;
+    font-size:12px;
+    font-family:'DM Sans',sans-serif;
+    outline:none;
+    transition:border-color .15s;
+  }
+  .field input:focus,.field select,.field textarea:focus{border-color:var(--accent)}
+  .field select{cursor:pointer}
+  .field select option{background:var(--surface2)}
+  .btn-save{
+    width:100%;padding:10px;
+    background:var(--accent2);color:#fff;
+    border:none;border-radius:8px;
+    font-size:13px;font-weight:500;
+    cursor:pointer;font-family:'DM Sans',sans-serif;
+    margin-top:4px;transition:background .15s;
+  }
+  .btn-save:hover{background:#6d28d9}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-left">
+      <h1>📸 IG Content Planner</h1>
+      <p>Planifica y visualiza tu feed antes de publicar</p>
+    </div>
+    <button class="btn-add" onclick="openAddModal()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo post
+    </button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="panel-label">Grid preview</div>
+      <div class="ig-grid" id="igGrid"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div>
+      <div class="cal-header-row">
+        <span class="cal-month" id="calMonth"></span>
+        <div class="cal-nav">
+          <button onclick="changeMonth(-1)">‹</button>
+          <button onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div id="mImgWrap"></div>
+    <div class="modal-body">
+      <div class="modal-top">
+        <span class="modal-cat" id="mCat"></span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-title" id="mTitle"></div>
+      <div class="modal-date" id="mDate"></div>
+      <div class="modal-status">
+        <span class="status-dot" id="mStatusDot"></span>
+        <span class="status-text" id="mStatusText"></span>
+        <span style="font-size:10px;color:var(--text3);margin-left:4px" id="mType"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-del" onclick="deletePost()">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:-1px;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-bg" id="addModal" onclick="if(event.target===this)closeAddModal()">
+  <div class="add-modal">
+    <h3>Nuevo post</h3>
+    <div class="field">
+      <label>TÍTULO</label>
+      <input type="text" id="inTitle" placeholder="¿De qué va este post?">
+    </div>
+    <div class="field">
+      <label>URL DE IMAGEN</label>
+      <input type="url" id="inImg" placeholder="https://... (opcional)">
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>CATEGORÍA</label>
+        <select id="inCat">
+          <option value="Lifestyle">Lifestyle</option>
+          <option value="Style Tips">Style Tips</option>
+          <option value="Mindset">Mindset</option>
+          <option value="Self Care">Self Care</option>
+          <option value="Educativo">Educativo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>TIPO</label>
+        <select id="inType">
+          <option value="Foto">📷 Foto</option>
+          <option value="Carrusel">🎠 Carrusel</option>
+          <option value="Reel">🎬 Reel</option>
+          <option value="Story">📱 Story</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>FECHA</label>
+        <input type="date" id="inDate">
+      </div>
+      <div class="field">
+        <label>STATUS</label>
+        <select id="inStatus">
+          <option value="Idea">Idea</option>
+          <option value="En proceso">En proceso</option>
+          <option value="Listo">Listo</option>
+          <option value="Programado">Programado</option>
+          <option value="Publicado">Publicado</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-save" onclick="savePost()">Agregar al planner</button>
+  </div>
+</div>
+
+<script>
+const CATS={
+  "Lifestyle":    {color:"var(--cat-lifestyle)",   bg:"var(--cat-lifestyle-bg)"},
+  "Style Tips":   {color:"var(--cat-styletips)",   bg:"var(--cat-styletips-bg)"},
+  "Mindset":      {color:"var(--cat-mindset)",     bg:"var(--cat-mindset-bg)"},
+  "Self Care":    {color:"var(--cat-selfcare)",     bg:"var(--cat-selfcare-bg)"},
+  "Educativo":    {color:"var(--cat-educativo)",   bg:"var(--cat-educativo-bg)"},
+};
+const STATUS_COLORS={
+  "Idea":"var(--status-idea)",
+  "En proceso":"var(--status-proceso)",
+  "Listo":"var(--status-listo)",
+  "Programado":"var(--status-programado)",
+  "Publicado":"var(--status-publicado)",
+};
+const PLACEHOLDERS=[
+  "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=70",
+  "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=300&q=70",
+  "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=300&q=70",
+  "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=300&q=70",
+  "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=300&q=70",
+  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300&q=70",
+  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=300&q=70",
+  "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=300&q=70",
+  "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=300&q=70",
+];
+
+let posts=JSON.parse(localStorage.getItem("igPosts")||"null")||[
+  {id:1,title:"How I build an outfit around one piece",cat:"Style Tips",type:"Carrusel",status:"Publicado",date:"2026-06-02",img:PLACEHOLDERS[0]},
+  {id:2,title:"The details I style before I shoot",cat:"Lifestyle",type:"Foto",status:"Publicado",date:"2026-06-03",img:PLACEHOLDERS[1]},
+  {id:3,title:"How I decide what goes on my grid",cat:"Mindset",type:"Reel",status:"Programado",date:"2026-06-05",img:PLACEHOLDERS[2]},
+  {id:4,title:"Where I get inspiration when I'm stuck",cat:"Mindset",type:"Foto",status:"Programado",date:"2026-06-08",img:PLACEHOLDERS[3]},
+  {id:5,title:"How I went from random posts to a strategy",cat:"Lifestyle",type:"Carrusel",status:"Listo",date:"2026-06-10",img:PLACEHOLDERS[4]},
+  {id:6,title:"The 3 apps I use to edit my aesthetic",cat:"Style Tips",type:"Reel",status:"Listo",date:"2026-06-12",img:PLACEHOLDERS[5]},
+  {id:7,title:"My full process for shooting close-ups",cat:"Style Tips",type:"Foto",status:"En proceso",date:"2026-06-15",img:PLACEHOLDERS[6]},
+  {id:8,title:"How I find pieces that fit the vibe",cat:"Self Care",type:"Carrusel",status:"Idea",date:"2026-06-17",img:PLACEHOLDERS[7]},
+  {id:9,title:"How I put together a moodboard",cat:"Mindset",type:"Reel",status:"Idea",date:"2026-06-20",img:PLACEHOLDERS[8]},
+];
+
+let activeMonth=new Date();
+activeMonth.setDate(1);
+let selectedPost=null;
+let nextId=posts.length+1;
+
+function save(){localStorage.setItem("igPosts",JSON.stringify(posts))}
+
+function fmtDate(str){
+  if(!str)return"";
+  const [y,m,d]=str.split("-");
+  const mNames=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  return `${parseInt(d)} ${mNames[parseInt(m)-1]} ${y}`;
+}
+
+function renderGrid(){
+  const g=document.getElementById("igGrid");
+  g.innerHTML="";
+  const sorted=[...posts].sort((a,b)=>a.date.localeCompare(b.date));
+  for(let i=0;i<9;i++){
+    const p=sorted[i];
+    if(p){
+      const c=document.createElement("div");
+      c.className="post-cell";
+      const cat=CATS[p.cat]||{color:"#fff",bg:"#222"};
+      c.innerHTML=`<img src="${p.img}" alt="${p.title}" loading="lazy" onerror="this.style.display='none'">
+        <div class="overlay">
+          <span class="overlay-date">${fmtDate(p.date)}</span>
+          <div class="overlay-title">${p.title}</div>
+          <span class="overlay-cat" style="color:${cat.color};background:${cat.bg}">${p.cat}</span>
+        </div>`;
+      c.onclick=()=>openPost(p);
+      g.appendChild(c);
+    } else {
+      const e=document.createElement("div");
+      e.className="post-cell empty-cell";
+      e.innerHTML=`<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+      e.onclick=openAddModal;
+      g.appendChild(e);
+    }
+  }
+  renderLegend();
+}
+
+function renderLegend(){
+  const l=document.getElementById("legend");
+  l.innerHTML="";
+  const used=new Set(posts.map(p=>p.cat));
+  used.forEach(name=>{
+    const c=CATS[name];
+    if(!c)return;
+    l.innerHTML+=`<span class="leg"><span class="leg-dot" style="background:${c.color}"></span>${name}</span>`;
+  });
+}
+
+function renderCalendar(){
+  const y=activeMonth.getFullYear(),m=activeMonth.getMonth();
+  const mNames=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  document.getElementById("calMonth").textContent=mNames[m]+" "+y;
+
+  const g=document.getElementById("calGrid");
+  g.innerHTML="";
+  ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].forEach(d=>{
+    const h=document.createElement("div");
+    h.className="cal-dow";h.textContent=d;g.appendChild(h);
+  });
+
+  const first=new Date(y,m,1);
+  const last=new Date(y,m+1,0);
+  const today=new Date();
+  let startDay=first.getDay();
+  startDay=(startDay===0)?6:startDay-1;
+
+  for(let i=0;i<startDay;i++){
+    const b=document.createElement("div");g.appendChild(b);
+  }
+
+  for(let d=1;d<=last.getDate();d++){
+    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const dp=posts.filter(p=>p.date===ds);
+    const isToday=today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
+    const cell=document.createElement("div");
+    cell.className="cal-day"+(dp.length?" has-post":"")+(isToday?" today":"");
+    cell.innerHTML=`<div class="day-num">${d}</div>`;
+    dp.forEach(p=>{
+      const cat=CATS[p.cat]||{color:"#aaa",bg:"#222"};
+      cell.innerHTML+=`<div class="cal-pill" style="color:${cat.color};background:${cat.bg}">${p.title.split(" ").slice(0,3).join(" ")}…</div>`;
+    });
+    if(dp.length)cell.onclick=()=>openPost(dp[0]);
+    g.appendChild(cell);
+  }
+}
+
+function openPost(p){
+  selectedPost=p;
+  const wrap=document.getElementById("mImgWrap");
+  if(p.img){
+    wrap.innerHTML=`<img class="modal-img" src="${p.img}" alt="${p.title}" onerror="this.parentNode.innerHTML='<div class=modal-img-placeholder>Sin imagen</div>'">`;
+  } else {
+    wrap.innerHTML=`<div class="modal-img-placeholder">Sin imagen</div>`;
+  }
+  const cat=CATS[p.cat]||{color:"#aaa",bg:"#222"};
+  const mc=document.getElementById("mCat");
+  mc.textContent=p.cat;mc.style.color=cat.color;mc.style.background=cat.bg;
+  document.getElementById("mTitle").textContent=p.title;
+  document.getElementById("mDate").textContent=fmtDate(p.date);
+  document.getElementById("mStatusDot").style.background=STATUS_COLORS[p.status]||"#555";
+  document.getElementById("mStatusText").textContent=p.status||"—";
+  document.getElementById("mType").textContent=p.type?"· "+p.type:"";
+  document.getElementById("modal").classList.add("open");
+}
+
+function closeModal(){
+  document.getElementById("modal").classList.remove("open");
+  selectedPost=null;
+}
+
+function deletePost(){
+  if(!selectedPost)return;
+  posts=posts.filter(p=>p.id!==selectedPost.id);
+  save();closeModal();renderGrid();renderCalendar();
+}
+
+function openAddModal(){
+  const today=new Date().toISOString().split("T")[0];
+  document.getElementById("inDate").value=today;
+  document.getElementById("inTitle").value="";
+  document.getElementById("inImg").value="";
+  document.getElementById("addModal").classList.add("open");
+}
+
+function closeAddModal(){document.getElementById("addModal").classList.remove("open")}
+
+function savePost(){
+  const title=document.getElementById("inTitle").value.trim();
+  const date=document.getElementById("inDate").value;
+  if(!title||!date)return alert("Ponle título y fecha al post.");
+  const img=document.getElementById("inImg").value.trim()||PLACEHOLDERS[nextId%PLACEHOLDERS.length];
+  posts.push({
+    id:nextId++,
+    title,
+    cat:document.getElementById("inCat").value,
+    type:document.getElementById("inType").value,
+    status:document.getElementById("inStatus").value,
+    date,img
+  });
+  save();closeAddModal();renderGrid();renderCalendar();
+}
+
+function changeMonth(dir){
+  activeMonth=new Date(activeMonth.getFullYear(),activeMonth.getMonth()+dir,1);
+  renderCalendar();
+}
+
+renderGrid();
+renderCalendar();
+</script>
+</body>
+</html>
